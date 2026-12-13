@@ -1,0 +1,23 @@
+ fichier de base du projet
+ map pour affiche les articles
+ fct stack = router.push pour naviger a un autre article avec des parametre(code)
+ useState= fct qui mise ajour(inc) l'affichage auto entre text et var.
+ useEffect= impacte sur le rendu de la page, si on change un var, useEffect va se declencher et mettre a jour l'affichage
+
+
+useState=fct qui mise ajour(inc) l'affichage auto entre text et var. useEffect=
+
+const { user, logout } = useAuth(); => l'utilisateur connecté vient du contexte
+
+fichier garde structure de navigation de projet=menu de nav
+
+useEffect("Alert.",[var,var]): link traitement avec var ,chaque changement de var alert s'affiche
+useEffect("Alert.") :affiche Alert a chaque changemet
+useEffect("Alert.",[]) :affiche a chaque ouverture
+useContext: fichier context contient donnee needed pour les appel d'apres tous les fenettre(login user)
+
+useState:liason implicite du var avec fct chaque changement du fct la var ce change auto
+
+zasteng: pour les objet a modifier tout le temp mem acce par tout les fennetre sans provider  
+contexte: epuise les ressource de l'appel
+redux: pour une grand architecture

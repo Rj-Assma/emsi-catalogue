@@ -54,3 +54,19 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+
+# Devoir - Sauvegarde locale des commandes (React Native, Redux, SQLite)
+## Question de réflexion
+**Différence entre l'état Redux et la base SQLite :**
+L'état Redux est stocké en mémoire vive (RAM) : il permet de partager et mettre à jour 
+rapidement l'état de l'interface pendant l'exécution de l'application, mais toutes ses 
+données sont effacées dès que l'application est fermée. À l'inverse, SQLite est une base de 
+données relationnelle locale enregistrée sur le stockage permanent du téléphone : les 
+commandes sont conservées même après fermeture ou redémarrage complet de l'application, et 
+peuvent être interrogées et triées via SQL.
+**Dans quel cas utiliser plutôt AsyncStorage ?**
+On utilise `AsyncStorage` pour sauvegarder de petites données simples sous forme de paires 
+clé-valeur non relationnelles (comme le thème choisi, la langue, un indicateur de première 
+visite ou des préférences utilisateur), lorsqu'on n'a pas besoin de requêtes structurées, 
+de tri ni de filtrage sur plusieurs enregistrements.

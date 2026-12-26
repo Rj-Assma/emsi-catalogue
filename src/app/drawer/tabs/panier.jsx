@@ -1,4 +1,9 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import * as Haptics from "expo-haptics";
+import * as Speech from "expo-speech";
+import { postJSON } from "../../../api";
+import { lirePosition } from "../../../utilitaires/position";
+import { useSecousse } from "../../../utilitaires/secousse";
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useDispatch } from "react-redux";
 import { useRouter } from "expo-router";
@@ -6,6 +11,7 @@ import { usePanier } from "../../../store/panierStore";
 import { useAuth } from "../../../context/AuthContext";
 import { ajouterCommande } from "../../../redux/commandesSlice";
 import { sauvegarderCommande } from "../../../db/database";
+import NoteVocale from "../../../components/NoteVocale";
 
 export default function Panier() {
   const articles = usePanier((state) => state.articles);
@@ -19,12 +25,19 @@ export default function Panier() {
   const router = useRouter();
   const [message, setMessage] = useState("");
 
+  const [envoi, setEnvoi] = useState(false);
+  const [demandeVider, setDemandeVider] = useState(false);
+  const demander = useCallback(() => {
+    if (usePanier.getState().articles.length > 0) setDemandeVider(true);
+  }, []);
+  useSecousse(demander);
+
   let total = 0;
   for (const a of articles) {
     total = total + a.prix * a.quantite;
   }
 
-  function enregistrerLaCommande() {
+  async function enregistrerLaCommande() {
     if (!articles || articles.length === 0) {
       Alert.alert(
         "Commande vide",
@@ -35,34 +48,48 @@ export default function Panier() {
 
     const itemsCopie = articles.map((a) => ({ ...a }));
 
-    // 1. Sauvegarde persistante dans SQLite
-    sauvegarderCommande(itemsCopie, total);
+    setEnvoi(true);
+    try {
+      // 1. GPS (null si refusé)
+      const position = await lirePosition();
 
-    // 2. Mise à jour de l'historique Redux (TP précédent)
-    const commande = {
-      id: Date.now(),
-      date: new Date().toLocaleString("fr-FR"),
-      login: user?.login,
-      articles: itemsCopie,
-      total: total,
-    };
-    dispatch(ajouterCommande(commande));
+      // 2. Envoi au back end
+      const reponse = await postJSON("/api/commandes", {
+        login: user?.login,
+        articles: itemsCopie,
+        ...position,
+      });
 
-    // 3. Message + vidage du panier Zustand
-    setMessage("Commande validée pour " + (user?.nom ?? "") + " : " + total + " DH");
-    vider();
+      // 3. Sauvegarde locale SQLite + historique Redux
+      sauvegarderCommande(itemsCopie, reponse.total);
+      dispatch(ajouterCommande({
+        id: Date.now(),
+        date: new Date().toLocaleString("fr-FR"),
+        login: user?.login,
+        articles: itemsCopie,
+        total: reponse.total,
+      }));
 
-    // 4. Confirmation puis navigation vers l'écran des commandes sauvegardées
-    Alert.alert(
-      "Succès",
-      "La commande a été enregistrée dans SQLite.",
-      [
-        {
-          text: "OK",
-          onPress: () => router.push("/commandes-sauvegardees"),
-        },
-      ]
-    );
+      // 4. Vibration + voix
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Speech.speak(
+        "Commande numéro " + reponse.id + " enregistrée. Total : " + reponse.total + " dirhams.",
+        { language: "fr-FR" }
+      );
+
+      const texte = "Commande n°" + reponse.id + " enregistrée" + (position?.ville ? " à " + position.ville : "");
+      setMessage(texte);
+      setDemandeVider(false);
+      vider();
+
+      Alert.alert("Succès", texte, [
+        { text: "OK", onPress: () => router.push("/commandes-sauvegardees") },
+      ]);
+    } catch (e) {
+      Alert.alert("Erreur", e.message);
+    } finally {
+      setEnvoi(false);
+    }
   }
 
   if (articles.length === 0) {
@@ -76,6 +103,17 @@ export default function Panier() {
 
   return (
     <View style={styles.container}>
+      {demandeVider && (
+        <View style={styles.bandeau}>
+          <Text style={styles.texteBandeau}>Vous avez secoué le téléphone. Vider le panier ?</Text>
+          <Pressable onPress={() => { vider(); setDemandeVider(false); }}>
+            <Text style={styles.oui}>Oui, vider</Text>
+          </Pressable>
+          <Pressable onPress={() => setDemandeVider(false)}>
+            <Text style={styles.non}>Non</Text>
+          </Pressable>
+        </View>
+      )}
       <FlatList
         data={articles}
         keyExtractor={(item) => String(item.id)}
@@ -100,9 +138,10 @@ export default function Panier() {
           </View>
         )}
       />
+      <NoteVocale />
       <Text style={styles.total}>Total : {total} DH</Text>
-      <Pressable style={styles.bouton} onPress={enregistrerLaCommande}>
-        <Text style={styles.texteBouton}>Enregistrer la commande</Text>
+      <Pressable style={styles.bouton} onPress={enregistrerLaCommande} disabled={envoi}>
+        <Text style={styles.texteBouton}>{envoi ? "Envoi en cours..." : "Enregistrer la commande"}</Text>
       </Pressable>
       <Pressable style={[styles.bouton, styles.boutonVider]} onPress={vider}>
         <Text style={styles.texteBouton}>Vider le panier</Text>
@@ -144,6 +183,10 @@ const styles = StyleSheet.create({
     color: "#172B4D",
   },
   bouton: { backgroundColor: "#1D4ED8", padding: 15, borderRadius: 8, alignItems: "center" },
+  bandeau: { backgroundColor: "#FEF3C7", padding: 12, borderRadius: 8, marginBottom: 10, gap: 8 },
+  texteBandeau: { color: "#172B4D", fontWeight: "bold" },
+  oui: { color: "#DC2626", fontWeight: "bold" },
+  non: { color: "#1D4ED8", fontWeight: "bold" },
   boutonVider: { backgroundColor: "#DC2626", marginTop: 10 },
   texteBouton: { color: "white", fontWeight: "bold", fontSize: 16 },
 });

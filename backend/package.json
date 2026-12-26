@@ -1,0 +1,6 @@
+{
+  "name": "emsi-backend",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2", "qrcode": "^1.5.4" }
+}

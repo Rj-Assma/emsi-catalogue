@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useContext, useEffect, useState } from "react";
-import { Button, StyleSheet, Text, View } from "react-native";
-import { articles, calculerTTC } from "../data/article.js";
+import { ActivityIndicator, Button, StyleSheet, Text, View } from "react-native";
+import { calculerTTC } from "../data/article.js";
+import { getArticle } from "../services/articlesSupabase";
 
 export default function Details() {
 
@@ -9,7 +10,16 @@ export default function Details() {
   const { code } = useLocalSearchParams();
 
   // 2. Rechercher l'article
-  const article = articles.find(a => a.code === code);
+  const [article, setArticle] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [erreur, setErreur] = useState("");
+
+  useEffect(() => {
+    getArticle(code)
+      .then(setArticle)
+      .catch((e) => setErreur(e.message))
+      .finally(() => setLoading(false));
+  }, [code]);
 
   // 3. Mémoriser la quantité
   const [quantite, setQuantite] = useState(1);//useState:liason implicite du var avec fct chaque changement du fct la var ce change auto
@@ -18,6 +28,9 @@ export default function Details() {
   //useEffect("Alert.",[]) :affiche a chaque ouverture
   //useContext: fichier context contient donnee needed pour les appel d'apres tous les fenettre(login user)
   
+
+  if (loading) return <ActivityIndicator size="large" style={{ flex: 1 }} />;
+  if (erreur !== "") return <Text>{erreur}</Text>;
 
   // Si l'article n'existe pas
   if (!article) {
@@ -38,7 +51,7 @@ export default function Details() {
       <Text>Marque : {article.unite}</Text>
       <Text>Prix HT : {article.prixHT} MAD</Text>
       <Text>TVA : {article.tva}%</Text>
-      <Text>TVA : {article.stock}%</Text>
+      <Text>Stock : {article.stock}</Text>
       <Text style={styles.prix}>
         Prix TTC : {calculerTTC(article)} MAD
       </Text>

@@ -20,6 +20,7 @@ function RootNavigator() {
         <Stack.Screen name="drawer" options={{ headerShown: false }} />
         <Stack.Screen name="details" options={{ title: "Détails article" }} />
         <Stack.Screen name="detail-client" options={{ title: "Détail client" }} />
+        <Stack.Screen name="scanner" options={{ title: "Scanner un produit" }} />
         <Stack.Screen name="commandes-sauvegardees" options={{ title: "Commandes sauvegardées" }} />
       </Stack.Protected>
 

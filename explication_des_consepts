@@ -21,3 +21,17 @@ useState:liason implicite du var avec fct chaque changement du fct la var ce cha
 zasteng: pour les objet a modifier tout le temp mem acce par tout les fennetre sans provider  
 contexte: epuise les ressource de l'appel
 redux: pour une grand architecture
+
+› Using Expo Go
+› Press s │ switch to development build
+
+› Press a │ open Android
+› Press w │ open web
+
+› Press j │ open debugger
+› Press r │ reload app
+› Press m │ toggle menu
+› shift+m │ more tools
+› Press o │ open project code in your editor
+
+› Press ? │ show all commandsa

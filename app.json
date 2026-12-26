@@ -33,10 +33,12 @@
           "imageWidth": 76
         }
       ],
+      ["expo-audio", { "microphonePermission": "EMSI Catalogue utilise le micro pour vos notes vocales de livraison." }],
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,

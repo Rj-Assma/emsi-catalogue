@@ -1,0 +1,62 @@
+[
+ {
+  "code": "ART001",
+  "nom": "PC Lenovo ThinkPad",
+  "prix": 7800
+ },
+ {
+  "code": "ART002",
+  "nom": "Écran Dell 24 pouces",
+  "prix": 2280
+ },
+ {
+  "code": "ART003",
+  "nom": "Souris Logitech",
+  "prix": 216
+ },
+ {
+  "code": "ART004",
+  "nom": "Clavier HP",
+  "prix": 300
+ },
+ {
+  "code": "ART005",
+  "nom": "Routeur TP-Link",
+  "prix": 1020
+ },
+ {
+  "code": "ART006",
+  "nom": "Switch Cisco 24 ports",
+  "prix": 3840
+ },
+ {
+  "code": "ART007",
+  "nom": "SSD Samsung 1 To",
+  "prix": 1080
+ },
+ {
+  "code": "ART008",
+  "nom": "Disque dur Seagate 2 To",
+  "prix": 900
+ },
+ {
+  "code": "ART009",
+  "nom": "Imprimante HP LaserJet",
+  "prix": 3240
+ },
+ {
+  "code": "ART010",
+  "nom": "Ramette papier A4",
+  "prix": 66
+ },
+ {
+  "code": "ART011",
+  "nom": "Webcam Logitech HD",
+  "prix": 708
+ },
+ {
+  "code": "ART012",
+  "nom": "PC HP ProBook",
+  "prix": 8640
+ }
+]

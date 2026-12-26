@@ -2,16 +2,38 @@
 //fct stack =router.push pour naviger a un autre article avec des parametre(code)
 //useState=fct qui mise ajour(inc) l'affichage auto entre text et var. useEffect=
 import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
-import { articles, calculerTTC } from "../../../data/article.js";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { getArticles } from "../../../services/articlesSupabase";
+import { calculerTTC } from "../../../data/article.js";
 import { usePanier } from "../../../store/panierStore";
 
 
 export default function Accueil() {
   const ajouter = usePanier((state) => state.ajouter);
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [erreur, setErreur] = useState("");
+
+  // Lire les articles dans Supabase (GET)
+  useEffect(() => {
+    getArticles()
+      .then(setArticles)
+      .catch((e) => setErreur(e.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <ActivityIndicator size="large" style={{ flex: 1 }} />;
+
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.titre}>Catalogue EMSI</Text>
+
+      <Pressable style={[styles.boutonAjouter, { marginBottom: 15 }]} onPress={() => router.push("/scanner")}>
+        <Text style={styles.texteBouton}>Scanner un QR code</Text>
+      </Pressable>
+
+      {erreur !== "" && <Text>{erreur}</Text>}
 
       {articles.map((a) => (
         <Pressable

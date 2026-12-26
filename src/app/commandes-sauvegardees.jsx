@@ -8,6 +8,7 @@ function formaterDate(isoString) {
 }
 export default function CommandesSauvegardees() {
   const [commandes, setCommandes] = useState([]);
+  
   const chargerCommandes = useCallback(() => {
     setCommandes(getCommandes());
   }, []);
@@ -51,3 +52,16 @@ export default function CommandesSauvegardees() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 12, backgroundColor: '#f5f5f5' },
+  videBox: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  videTexte: { fontSize: 16, color: '#888' },
+  carte: { backgroundColor: '#fff', borderRadius: 10, padding: 14, marginBottom: 12 },
+  numero: { fontSize: 17, fontWeight: 'bold', marginBottom: 4 },
+  date: { color: '#666', marginBottom: 8 },
+  article: { fontSize: 15, marginBottom: 2 },
+  total: { fontSize: 16, fontWeight: 'bold', marginTop: 8 },
+  btnSuppr: { backgroundColor: '#d32f2f', borderRadius: 6, padding: 10, marginTop: 10, alignItems: 'center' },
+  txtSuppr: { color: '#fff', fontWeight: 'bold' },
+});

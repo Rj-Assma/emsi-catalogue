@@ -29,6 +29,10 @@ export default function DrawerLayout() {
         options={{ title: "Mes commandes", drawerLabel: "Mes commandes" }}
       />
       <Drawer.Screen
+        name="commandes-sauvegardees"
+        options={{ title: "Commandes sauvegardées", drawerLabel: "Commandes sauvegardées" }}
+      />
+      <Drawer.Screen
         name="parametre"
         options={{ title: "Paramètres", drawerLabel: "Paramètres" }}
       />
@@ -36,14 +40,7 @@ export default function DrawerLayout() {
         name="apropos"
         options={{ title: "À propos", drawerLabel: "À propos" }}
       />
-      <Drawer.Screen
-        name="chiffre-d-affaires"
-        options={{
-          title: "Chiffre-d'Affaires",
-          drawerLabel: "Chiffre-d'Affaires",
-          href: estAdmin ? "/drawer/chiffre-d-affaires" : null, // Si l'utilisateur n'est pas admin, le lien est désactivé
-        }}
-      />
+      
     </Drawer>
   );
 }

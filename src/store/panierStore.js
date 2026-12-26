@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import * as Haptics from "expo-haptics";
 
 // Un article du panier : { id, nom, prix, quantite }
 export const usePanier = create((set) => ({
@@ -7,7 +8,8 @@ export const usePanier = create((set) => ({
 
   // 2. Les actions : les seules façons de modifier le panier
   // Ajouter un produit (ou +1 s'il est déjà dans le panier)
-  ajouter: (produit) =>
+  ajouter: (produit) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     set((state) => {
       const article = {
         id: produit.id ?? produit.code,
@@ -32,7 +34,8 @@ export const usePanier = create((set) => ({
           { ...article, quantite: 1 },
         ],
       };
-    }),
+    });
+  },
 
   // Enlever 1 (l'article disparaît quand sa quantité arrive à 0)
   diminuer: (id) =>
